@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سؤال تعاملی درگ اند دراپ ریاضی پایه هشتم</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      color: #172033
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 8px 28px #00000018
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #17365d;
+      font-size: 26px
+    }
+
+    .meta {
+      color: #667085;
+      margin-bottom: 22px
+    }
+
+    .scenario {
+      background: #eef5ff;
+      border-right: 5px solid #4285f4;
+      padding: 18px;
+      border-radius: 12px;
+      line-height: 2
+    }
+
+    .question {
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.9;
+      margin: 25px 0 18px
+    }
+
+    .instruction {
+      background: #f8fafc;
+      border: 1px solid #e1e6ef;
+      padding: 13px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      line-height: 1.8
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0
+    }
+
+    .card {
+      background: #fff;
+      border: 2px solid #4285f4;
+      border-radius: 12px;
+      padding: 14px 20px;
+      min-width: 150px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: grab;
+      box-shadow: 0 3px 8px #00000010
+    }
+
+    .card.dragging {
+      opacity: .45
+    }
+
+    .dropzones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px
+    }
+
+    .zone {
+      min-height: 130px;
+      border: 3px dashed #aab4c3;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      background: #fafbfd;
+      transition: .2s
+    }
+
+    .zone.over {
+      border-color: #1a73e8;
+      background: #eef5ff
+    }
+
+    .zone-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #344054
+    }
+
+    .zone .card {
+      cursor: grab;
+      display: block;
+      margin: 8px auto;
+      font-size: 16px;
+      min-width: 120px
+    }
+
+    button {
+      margin-top: 22px;
+      background: #17365d;
+      color: #fff;
+      border: 0;
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-size: 17px;
+      cursor: pointer
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed
+    }
+
+    #result {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      line-height: 2
+    }
+
+    .correct {
+      background: #e7f7ea;
+      color: #176b2c
+    }
+
+    .wrong {
+      background: #fff0f0;
+      color: #8b1a1a
+    }
+
+    .work {
+      margin-top: 12px;
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px
+    }
+
+    @media(max-width:650px) {
+      .dropzones {
+        grid-template-columns: 1fr
+      }
+
+      .card {
+        width: 100%
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>سؤال تعاملی ریاضی پایه هشتم</h1>
+    <div class="meta">نوع تعامل: Drag & Drop | موضوع: جبر و معادله | فرایند شناختی: دانستن</div>
+
+    <div class="scenario">
+      سه عبارت مقابل را در نظر بگیرید:
+      <strong>۲x + ۳</strong>، <strong>۵x − ۲</strong> و <strong>(x + ۱)۳</strong>.
+    </div>
+
+    <div class="question">
+      هر عبارت را با مقدار آن وقتی <strong>x = ۲</strong> است، تطبیق دهید.
+    </div>
+
+    <div class="instruction">
+      هر کارت را با ماوس یا انگشت بگیرید و در کادر مقدار مناسب رها کنید.
+    </div>
+
+    <div class="cards" id="cards">
+      <div class="card" draggable="true" data-answer="7">۲x + ۳</div>
+      <div class="card" draggable="true" data-answer="8">۵x − ۲</div>
+      <div class="card" draggable="true" data-answer="9">(x + ۱)۳</div>
+    </div>
+
+    <div class="dropzones">
+      <div class="zone" data-value="7">
+        <div class="zone-title">مقدار ۷</div>
+      </div>
+      <div class="zone" data-value="8">
+        <div class="zone-title">مقدار ۸</div>
+      </div>
+      <div class="zone" data-value="9">
+        <div class="zone-title">مقدار ۹</div>
+      </div>
+    </div>
+
+    <button id="checkBtn" onclick="checkAnswer()">ثبت پاسخ</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    let dragged = null;
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('dragstart', e => {
+        dragged = card;
+        card.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', 'drag');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        dragged = null;
+      });
+    });
+
+    document.querySelectorAll('.zone').forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('over');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('over');
+        if (!dragged) return;
+        zone.appendChild(dragged);
+      });
+      zone.addEventListener('touchmove', () => { }, { passive: true });
+    });
+
+    /* پشتیبانی ساده از لمس: لمس کارت، سپس لمس کادر مقصد */
+    let selectedCard = null;
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (selectedCard) selectedCard.style.outline = '';
+        selectedCard = card;
+        card.style.outline = '3px solid #17365d';
+      });
+    });
+    document.querySelectorAll('.zone').forEach(zone => {
+      zone.addEventListener('click', () => {
+        if (selectedCard) {
+          zone.appendChild(selectedCard);
+          selectedCard.style.outline = '';
+          selectedCard = null;
+        }
+      });
+    });
+
+    function checkAnswer() {
+      const result = document.getElementById('result');
+      const zones = document.querySelectorAll('.zone');
+      let complete = true;
+      let correct = true;
+
+      zones.forEach(zone => {
+        const cards = zone.querySelectorAll('.card');
+        if (cards.length !== 1) { complete = false; return; }
+        const card = cards[0];
+        if (card.dataset.answer !== zone.dataset.value) correct = false;
+      });
+
+      result.style.display = 'block';
+
+      if (!complete) {
+        result.className = 'wrong';
+        result.innerHTML = '<strong>هنوز پاسخ کامل نشده است.</strong><br>لطفاً هر سه عبارت را در کادر مناسب قرار دهید.';
+        return;
+      }
+
+      document.getElementById('checkBtn').disabled = true;
+      document.querySelectorAll('.card').forEach(c => c.draggable = false);
+
+      if (correct) {
+        result.className = 'correct';
+        result.innerHTML = '<strong>آفرین! همه تطبیق‌ها درست هستند. ✓</strong>' +
+          '<div class="work">۲x + ۳ → ۲(۲) + ۳ = ۷<br>' +
+          '۵x − ۲ → ۵(۲) − ۲ = ۸<br>' +
+          '۳(x + ۱) → ۳(۲ + ۱) = ۹</div>' +
+          '<strong>امتیاز: ۱ از ۱</strong>';
+      } else {
+        result.className = 'wrong';
+        result.innerHTML = '<strong>بعضی از تطبیق‌ها نادرست است.</strong>' +
+          '<div class="work">محاسبه درست:<br>' +
+          '۲x + ۳ → ۷<br>۵x − ۲ → ۸<br>۳(x + ۱) → ۹</div>' +
+          '<strong>امتیاز: ۰ از ۱</strong>';
+      }
+    }
+  </script>
+</body>
+
+</html>
